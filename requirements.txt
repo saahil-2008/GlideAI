@@ -7,3 +7,4 @@ numpy
 sounddevice
 pynput
 faster-whisper
+uiautomation==2.0.29
