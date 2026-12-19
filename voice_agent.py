@@ -4,14 +4,28 @@ from threading import Event
 from pynput import keyboard
 from faster_whisper import WhisperModel
 
-whisper = WhisperModel(
-    "small",
-    device="cuda",
-    compute_type="int8_float16"
-)
+import logging
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def get_whisper():
+    print("Loading Whisper small (first run may download the model)...", flush=True)
+    try:
+        model = WhisperModel("small", device="cuda", compute_type="int8_float16")
+        # CUDA libraries may only load on the first actual inference.
+        segments, _ = model.transcribe(
+            np.zeros(16000, dtype=np.float32), language="en", beam_size=1
+        )
+        list(segments)
+        return model
+    except (RuntimeError, OSError) as exc:
+        logging.warning("GPU speech recognition unavailable (%s). Using CPU.", exc)
+    return WhisperModel("small", device="cpu", compute_type="int8")
 
 
 def listen():
+    whisper = get_whisper()
     audio_chunks = []
     started = Event()
     stopped = Event()
