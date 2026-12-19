@@ -3,3 +3,7 @@ ollama
 pillow
 pyautogui
 PySide6
+numpy
+sounddevice
+pynput
+faster-whisper
